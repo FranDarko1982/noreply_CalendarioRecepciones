@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <title>Calendario de Recepciones</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- FullCalendar v6 -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+    <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
+
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-header" style="width:100%;display:flex;justify-content:center;">
+          <img src="https://seleccion.unisono.es/imagenes/logo_color.png" alt="Logo Intelcia" style="width:200px;height:auto;">
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <span class="nav-group-label">Panel</span>
+            <button class="nav-item active" data-target="dashboard-view">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3.172 2 12h2v9h6v-6h4v6h6v-9h2z" />
+                </svg>
+              </span>
+              <span class="nav-label">Resumen</span>
+            </button>
+            <button class="nav-item" data-target="calendar-view">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 2v2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 6H5v10h14V8z" />
+                </svg>
+              </span>
+              <span class="nav-label">Calendario</span>
+            </button>
+          </div>
+
+          <div class="nav-group muted">
+            <span class="nav-group-label">General</span>
+            <button class="nav-item ghost" type="button" disabled>
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" />
+                </svg>
+              </span>
+              <span class="nav-label">Equipo</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <span class="nav-group-label">Soporte</span>
+            <button class="nav-item" data-target="help-view" type="button">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 0a12 12 0 0 0-8.49 20.49A12 12 0 1 0 12 0zm1 17h-2v-2h2zm0-4h-2V7h2z" />
+                </svg>
+              </span>
+              <span class="nav-label">Ayuda</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <div class="main-area">
+        <header class="dashboard-header">
+          <div class="topbar">
+            <div class="topbar-title">
+              <div class="topbar-title-heading">
+                <h1>Calendario de entregas y devoluciones</h1>
+              </div>
+              <p>Planifica, prioriza y controla tus eventos desde un mismo lugar.</p>
+            </div>
+            <div class="topbar-tools">
+              <button class="icon-button" type="button" aria-label="Sincronizar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 6v3l4-4-4-4v3a7 7 0 0 0-7 7c0 1.31.38 2.52 1.02 3.55l1.53-1.53A4.97 4.97 0 0 1 7 11a5 5 0 0 1 5-5zm7.98 1.45L18.45 9c.34.62.55 1.32.55 2a5 5 0 0 1-5 5v-3l-4 4 4 4v-3a7 7 0 0 0 7-7c0-1.31-.38-2.52-1.02-3.55z" />
+                </svg>
+              </button>
+              <div class="user-chip">
+                <div class="user-avatar" id="user-avatar">--</div>
+                <div class="user-info">
+                  <span class="user-name" id="user-email">Usuario</span>
+                  <span class="user-role" id="user-role">Rol no asignado</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="context-card">
+            <div class="context-info">
+              <h2>Resumen general</h2>
+              <p>Información consolidada de todos los eventos programados.</p>
+            </div>
+            <div class="context-actions">
+              <span class="context-updated">Actualizado: <span id="last-update">--</span></span>
+            </div>
+          </div>
+        </header>
+
+        <main class="content">
+          <section id="dashboard-view" class="view active">
+            <div class="stat-grid">
+              <article class="stat-card stat-pink">
+                <div class="stat-card-header">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 4h16v4H4zm0 6h10v4H4zm0 6h16v4H4z" />
+                    </svg>
+                  </span>
+                  <span class="stat-title">Total de eventos</span>
+                </div>
+                <p class="stat-value" id="stat-total-events">0</p>
+                <div class="stat-caption">Todos los eventos registrados</div>
+              </article>
+              <article class="stat-card stat-magenta">
+                <div class="stat-card-header">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M19 3H5a2 2 0 0 0-2 2v14l4-4h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" />
+                    </svg>
+                  </span>
+                  <span class="stat-title">Próximos eventos</span>
+                </div>
+                <p class="stat-value" id="stat-upcoming-events">0</p>
+                <div class="stat-caption">Eventos futuros</div>
+              </article>
+              <article class="stat-card stat-lilac">
+                <div class="stat-card-header">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 2a8 8 0 1 1-8 8 8 8 0 0 1 8-8zm0 4a4 4 0 1 0 4 4 4 4 0 0 0-4-4z" />
+                    </svg>
+                  </span>
+                  <span class="stat-title">Total entregas</span>
+                </div>
+                <p class="stat-value" id="stat-total-deliveries">0</p>
+                <div class="stat-caption">Entregas programadas</div>
+              </article>
+              <article class="stat-card stat-violet">
+                <div class="stat-card-header">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 2a8 8 0 1 1-8 8 8 8 0 0 1 8-8zm-1 4h2v3h3v2h-3v3h-2v-3H8v-2h3z" />
+                    </svg>
+                  </span>
+                  <span class="stat-title">Total devoluciones</span>
+                </div>
+                <p class="stat-value" id="stat-total-returns">0</p>
+                <div class="stat-caption">Devoluciones programadas</div>
+              </article>
+            </div>
+
+            <div class="panel-grid">
+              <article class="panel">
+                <div>
+                  <h3>Próximos eventos</h3>
+                  <small>Los 5 siguientes eventos</small>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Centro</th>
+                      <th>Tipo</th>
+                      <th>Fecha</th>
+                      <th>Horario</th>
+                    </tr>
+                  </thead>
+                  <tbody id="upcoming-body">
+                    <tr><td class="empty-row" colspan="4">No hay eventos próximos para mostrar.</td></tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="panel chart-wrapper">
+                <div>
+                  <h3>Estadísticas de eventos</h3>
+                  <small>Eventos por mes (últimos 6 meses)</small>
+                </div>
+                <div class="chart-area">
+                  <canvas id="monthly-chart" class="chart-canvas" aria-label="Eventos por mes de los últimos 6 meses" role="img"></canvas>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="calendar-view" class="view">
+            <div class="calendar-shell">
+              <div class="calendar-header">
+                <div class="calendar-header-info">
+                  <h2>Calendario actual</h2>
+                  <small style="color:var(--color-muted);">Visualiza el detalle de tus eventos por semana.</small>
+                </div>
+                <label class="calendar-filter" for="calendar-center-filter">
+                  <span>Filtrar por centro</span>
+                  <select id="calendar-center-filter" disabled>
+                    <option value="all">Todos los centros</option>
+                  </select>
+                </label>
+              </div>
+              <div class="calendar-area">
+                <div id="calendar"></div>
+                <aside class="calendar-legend">
+                  <div class="legend-title">Leyenda</div>
+                  <div class="legend-item">
+                    <span class="legend-dot pattern"></span>
+                    <span>No disponible</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot sun"></span>
+                    <span>Festivo</span>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          <section id="help-view" class="view">
+            <div class="help-shell">
+              <article class="help-hero">
+                <h2>Centro de ayuda</h2>
+                <p>Encuentra cómo aprovechar el calendario de entregas y devoluciones, desde la interpretación de los indicadores hasta la lectura del detalle diario.</p>
+                <div class="help-actions">
+                  <a class="help-cta" href="#help-flujo">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20zm1-5v-2h-2v2h2zm0-4V7h-2v6h2z" />
+                    </svg>
+                    <span>Ver guía paso a paso</span>
+                  </a>
+                </div>
+              </article>
+
+              <div class="help-grid">
+                <article class="help-card">
+                  <h3>Panel de control</h3>
+                  <p>La vista inicial resume el estado general de la operación.</p>
+                  <ul>
+                    <li>Indicadores clave con totales y próximos hitos.</li>
+                    <li>Tabla con los siguientes cinco eventos confirmados.</li>
+                    <li>Gráfico mensual para detectar picos de actividad.</li>
+                  </ul>
+                </article>
+                <article class="help-card">
+                  <h3>Calendario semanal</h3>
+                  <p>Utiliza la vista de calendario para analizar disponibilidad hora a hora.</p>
+                  <ul>
+                    <li>Eventos de entrega y devolución diferenciados por color.</li>
+                    <li>Bloques de no disponibilidad y festivos identificados en el lateral.</li>
+                    <li>Navega por semanas con las flechas o vuelve al presente con <strong>Hoy</strong>.</li>
+                  </ul>
+                </article>
+                <article class="help-card">
+                  <h3>Filtro por centro</h3>
+                  <p>Acota la información a un centro específico cuando necesites detalle.</p>
+                  <ul>
+                    <li>El selector se habilita al cargar los datos.</li>
+                    <li>Selecciona un centro para actualizar indicadores, tabla y calendario.</li>
+                    <li>Elige <strong>Todos los centros</strong> para recuperar la vista global.</li>
+                  </ul>
+                </article>
+                <article class="help-card">
+                  <h3>Actualización de datos</h3>
+                  <p>Los datos se sincronizan automáticamente; usa la acción manual si es necesario.</p>
+                  <ul>
+                    <li>El botón <strong>Sincronizar</strong> recarga eventos desde la hoja de cálculo.</li>
+                    <li>La recarga automática se ejecuta cada 5 minutos si la ventana permanece abierta.</li>
+                    <li>Verifica la hora de la última actualización en la tarjeta superior.</li>
+                  </ul>
+                </article>
+              </div>
+
+              <article class="help-section" id="help-flujo">
+                <h3>Guía operativa diaria</h3>
+                <ol class="help-steps">
+                  <li><strong>Revisa el resumen</strong>: valida los indicadores principales y la tabla de próximos eventos para detectar urgencias.</li>
+                  <li><strong>Filtra por centro si corresponde</strong>: usa el selector para centrarte en una ciudad o almacén específico.</li>
+                  <li><strong>Analiza el calendario</strong>: confirma disponibilidad y solapamientos en la semana en curso; desplázate a semanas futuras si lo requieres.</li>
+                  <li><strong>Confirma cambios</strong>: ante modificaciones en la hoja, pulsa <strong>Sincronizar</strong> y espera a que el mensaje de carga desaparezca.</li>
+                  <li><strong>Documenta incidencias</strong>: si detectas inconsistencias, comunica la referencia del evento y el centro implicado al equipo gestor.</li>
+                </ol>
+                <div class="help-note">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 4a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 12 6zm1 5h-2v7h2v-7z" />
+                  </svg>
+                  <span>Consejo: fija el panel de control en una segunda pantalla para monitorizar indicadores mientras gestionas el calendario.</span>
+                </div>
+              </article>
+
+              <article class="help-section">
+                <h3>Buenas prácticas</h3>
+                <div class="help-grid">
+                  <article class="help-card">
+                    <h3>Integridad de datos</h3>
+                    <p>Antes de sincronizar, comprueba que las filas nuevas de la hoja incluyen fecha, hora de inicio y fin.</p>
+                  </article>
+                  <article class="help-card">
+                    <h3>Resolución de conflictos</h3>
+                    <p>Cuando detectes traslapes, revisa si corresponden a entregas y devoluciones programadas o a bloqueos del centro.</p>
+                  </article>
+                  <article class="help-card">
+                    <h3>Comunicación</h3>
+                    <p>Comparte capturas del calendario coloreadas para informar a operaciones o comercial sobre la situación semanal.</p>
+                  </article>
+                </div>
+              </article>
+
+              <article class="help-section">
+                <h3>Preguntas frecuentes</h3>
+                <div class="help-faq">
+                  <div class="help-faq-item">
+                    <h4>¿Por qué no veo datos en el selector?</h4>
+                    <p>El selector de centros se habilita tras la primera carga. Si permanece vacío, pulsa <strong>Sincronizar</strong> y comprueba que la hoja contiene valores en la columna Centro.</p>
+                  </div>
+                  <div class="help-faq-item">
+                    <h4>¿Cómo distingo una devolución?</h4>
+                    <p>Las devoluciones aparecen en verde dentro del calendario y en la tarjeta de totales. Puedes filtrar por centro para localizar la franja exacta.</p>
+                  </div>
+                  <div class="help-faq-item">
+                    <h4>¿Qué ocurre con los festivos?</h4>
+                    <p>Los festivos del centro se muestran como bloques naranjas de fondo en el calendario, evitando nuevas reservas en esas fechas.</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="loader-overlay">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="spinner"></div>
+        <div id="loader-text">Cargando datos…</div>
+      </div>
+    </div>
+
+    <script>
+      let calendar;
+      let reloadInterval = null;
+      let monthlyChartInstance = null;
+      const state = {
+        events: [],
+        lastUpdate: null,
+        eventsLoaded: false,
+        forceReload: false,
+        selectedCenter: 'all',
+        centers: []
+      };
+
+      function initNavigation(){
+        const buttons = document.querySelectorAll('.nav-item[data-target]');
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            setActiveView(btn.dataset.target);
+          });
+        });
+        const mainArea = document.querySelector('.main-area');
+        const activeView = document.querySelector('.view.active');
+        if (mainArea && activeView){
+          mainArea.dataset.activeView = activeView.id;
+        }
+      }
+
+      function setActiveView(targetId){
+        document.querySelectorAll('.nav-item[data-target]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === targetId);
+        });
+        document.querySelectorAll('.view').forEach(view => {
+          view.classList.toggle('active', view.id === targetId);
+        });
+        const mainArea = document.querySelector('.main-area');
+        if (mainArea){
+          mainArea.dataset.activeView = targetId;
+        }
+        if (targetId === 'calendar-view' && calendar){
+          setTimeout(() => calendar.updateSize(), 50);
+        }
+      }
+
+      function showLoader(show){
+        document.getElementById('loader-overlay').style.display = show ? 'flex' : 'none';
+      }
+
+      function initializeDashboard(){
+        initNavigation();
+        setupCalendarFilter();
+        loadCurrentUserInfo();
+        buildCalendar();
+      }
+
+      function setupCalendarFilter(){
+        const select = document.getElementById('calendar-center-filter');
+        if (!select) return;
+        select.addEventListener('change', () => {
+          state.selectedCenter = select.value;
+          if (state.eventsLoaded){
+            const filtered = getFilteredEvents();
+            refreshDashboard(filtered);
+          }
+          if (calendar){
+            calendar.refetchEvents();
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+      function loadCurrentUserInfo(){
+        const emailEl  = document.getElementById('user-email');
+        const roleEl   = document.getElementById('user-role');
+        const avatarEl = document.getElementById('user-avatar');
+
+        const canCallServer = typeof google !== 'undefined' &&
+                              google &&
+                              google.script &&
+                              typeof google.script.run === 'object';
+
+        if (!emailEl || !roleEl || !canCallServer) return;
+
+        const setAvatar = emailValue => {
+          if (!avatarEl) return;
+          if (!emailValue) {
+            avatarEl.textContent = '--';
+            return;
+          }
+          const localPart = emailValue.split('@')[0] || '';
+          const initials = (localPart.match(/[a-z0-9]/gi) || [])
+            .join('')
+            .slice(0, 2)
+            .toUpperCase();
+          avatarEl.textContent = initials || '--';
+        };
+
+        google.script.run
+          .withSuccessHandler(info => {
+            const email = (info && info.email ? info.email : '').trim();
+            const role  = (info && info.role ? info.role : '').trim();
+
+            emailEl.textContent = email || 'Usuario';
+            roleEl.textContent  = role  || 'Rol no asignado';
+            setAvatar(email);
+          })
+          .withFailureHandler(err => {
+            console.error('No se pudo obtener la información del usuario', err);
+            emailEl.textContent = 'Usuario';
+            roleEl.textContent  = 'Rol no asignado';
+            setAvatar('');
+          })
+          .getCurrentUserInfo();
+      }
+
+      function buildCalendar(){
+        const calendarEl = document.getElementById('calendar');
+        if (!calendarEl) return;
+        if (calendar) {
+          calendar.destroy();
+        }
+        calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView       : 'timeGridWeek',
+          firstDay          : 1,
+          slotMinTime       : '08:00:00',
+          slotMaxTime       : '23:59:00',
+          slotDuration      : '00:30:00',
+          slotLabelInterval : '00:30',
+          locale            : 'es',
+          height            : 900,
+          contentHeight     : 900,
+          slotLabelFormat   : {hour:'2-digit',minute:'2-digit',hour12:false},
+          displayEventTime  : false,
+          allDaySlot        : false,
+
+          events(fetchInfo, success, failure){
+            const deliver = () => {
+              const filtered = getFilteredEvents();
+              success(filtered.map(evt => ({ ...evt })));
+            };
+
+            if (state.eventsLoaded && !state.forceReload){
+              deliver();
+              return;
+            }
+
+            showLoader(true);
+
+            google.script.run.withSuccessHandler(ev => {
+              const eventos = Array.isArray(ev) ? ev.slice() : [];
+              state.events = eventos;
+              state.lastUpdate = new Date();
+              state.eventsLoaded = true;
+              state.forceReload = false;
+              updateCenterFilterOptions(eventos);
+              const filteredForUi = getFilteredEvents();
+              refreshDashboard(filteredForUi);
+              showLoader(false);
+              deliver();
+            }).withFailureHandler(err => {
+              state.forceReload = false;
+              showLoader(false);
+              alert('Error cargando eventos: ' + err.message);
+              failure && failure(err);
+            }).getEventosEntregasDevoluciones();
+          },
+
+          eventDidMount(info){
+            const t = (info.event.title || '').trim().toLowerCase();
+            if (t === 'eventos') info.el.classList.add('fc-event-eventos');
+            else if (t === 'otros') info.el.classList.add('fc-event-otros');
+          }
+        });
+
+        calendar.render();
+      }
+
+      function startAutoRefresh(){
+        if (reloadInterval) clearInterval(reloadInterval);
+        reloadInterval = setInterval(() => {
+          if (calendar) {
+            state.forceReload = true;
+            calendar.refetchEvents();
+          } else {
+            buildCalendar();
+          }
+        }, 300000);
+      }
+      startAutoRefresh();
+
+      function updateCenterFilterOptions(events){
+        const select = document.getElementById('calendar-center-filter');
+        if (!select) return;
+
+        const centers = Array.from(new Set(
+          (Array.isArray(events) ? events : [])
+            .map(getEventCenter)
+            .filter(value => value)
+        )).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+        state.centers = centers;
+
+        const previousSelection = state.selectedCenter;
+
+        select.innerHTML = '';
+
+        const optionAll = document.createElement('option');
+        optionAll.value = 'all';
+        optionAll.textContent = 'Todos los centros';
+        select.appendChild(optionAll);
+
+        centers.forEach(center => {
+          const option = document.createElement('option');
+          option.value = center;
+          option.textContent = center;
+          select.appendChild(option);
+        });
+
+        if (previousSelection !== 'all' && !centers.includes(previousSelection)){
+          state.selectedCenter = 'all';
+        }
+
+        select.value = state.selectedCenter;
+        const hasEvents = Array.isArray(events) && events.length > 0;
+        select.disabled = !hasEvents;
+      }
+
+      function filterEventsByCenter(events, center){
+        if (!Array.isArray(events)) return [];
+        if (!center || center === 'all') return events.slice();
+        return events.filter(evt => {
+          const evtCenter = getEventCenter(evt);
+          return evtCenter && evtCenter === center;
+        });
+      }
+
+      function getFilteredEvents(){
+        return filterEventsByCenter(state.events, state.selectedCenter);
+      }
+
+      function getEventCenter(evt){
+        if (!evt) return '';
+        const direct = evt.centro;
+        if (direct !== undefined && direct !== null && String(direct).trim() !== ''){
+          return String(direct).trim();
+        }
+        const extended = evt.extendedProps && evt.extendedProps.centro;
+        if (extended !== undefined && extended !== null && String(extended).trim() !== ''){
+          return String(extended).trim();
+        }
+        return '';
+      }
+
+      function refreshDashboard(events){
+        updateLastUpdate();
+        updateStatCards(events);
+        updateUpcomingTable(events);
+        updateMonthlyChart(events);
+      }
+
+      function updateLastUpdate(){
+        const el = document.getElementById('last-update');
+        if (!el) return;
+        const date = state.lastUpdate || new Date();
+        el.textContent = date.toLocaleString('es-ES', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function updateStatCards(events){
+        const totalEvents = events.length;
+        const now = new Date();
+        const parsedEvents = events.map(evt => ({
+          ...evt,
+          startDate: evt.start ? new Date(evt.start) : null,
+          endDate: evt.end ? new Date(evt.end) : null
+        })).filter(evt => evt.startDate instanceof Date && !isNaN(evt.startDate));
+
+        const upcomingEvents = parsedEvents
+          .filter(evt => evt.startDate >= now)
+          .sort((a, b) => a.startDate - b.startDate);
+
+        const normalize = value =>
+          (value || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+
+        const totalDeliveries = parsedEvents.reduce((sum, evt) => {
+          const title = normalize(evt.title);
+          return title.includes('entrega') ? sum + 1 : sum;
+        }, 0);
+
+        const totalReturns = parsedEvents.reduce((sum, evt) => {
+          const title = normalize(evt.title);
+          return title.includes('devolucion') ? sum + 1 : sum;
+        }, 0);
+
+        setText('stat-total-events', formatNumber(totalEvents));
+        setText('stat-upcoming-events', formatNumber(upcomingEvents.length));
+        setText('stat-total-deliveries', formatNumber(totalDeliveries));
+        setText('stat-total-returns', formatNumber(totalReturns));
+      }
+
+      function updateUpcomingTable(events){
+        const tbody = document.getElementById('upcoming-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        const now = new Date();
+        const upcoming = events.map(evt => ({
+          ...evt,
+          startDate: evt.start ? new Date(evt.start) : null,
+          endDate: evt.end ? new Date(evt.end) : null
+        })).filter(evt => evt.startDate instanceof Date && !isNaN(evt.startDate) && evt.startDate >= now)
+          .sort((a, b) => a.startDate - b.startDate)
+          .slice(0, 5);
+
+        if (!upcoming.length){
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 4;
+          cell.className = 'empty-row';
+          cell.textContent = 'No hay eventos próximos.';
+          row.appendChild(cell);
+          tbody.appendChild(row);
+          return;
+        }
+
+        upcoming.forEach(evt => {
+          const row = document.createElement('tr');
+          const start = evt.startDate;
+          const end = evt.endDate || evt.startDate;
+
+          const centroCell = document.createElement('td');
+          const centro = evt.centro || (evt.extendedProps && evt.extendedProps.centro) || '-';
+          centroCell.textContent = centro;
+
+          const tipoCell = document.createElement('td');
+          tipoCell.textContent = evt.title || 'Evento';
+
+          const fechaCell = document.createElement('td');
+          fechaCell.textContent = start.toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          });
+
+          const horarioCell = document.createElement('td');
+          horarioCell.textContent = `${formatTime(start)} - ${formatTime(end)}`;
+
+          [centroCell, tipoCell, fechaCell, horarioCell].forEach(cell => row.appendChild(cell));
+          tbody.appendChild(row);
+        });
+      }
+
+      function updateMonthlyChart(events){
+        const canvas = document.getElementById('monthly-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const context = canvas.getContext('2d');
+        const now = new Date();
+        const months = [];
+        for (let offset = 5; offset >= 0; offset--){
+          const ref = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+          months.push({
+            key: `${ref.getFullYear()}-${String(ref.getMonth() + 1).padStart(2, '0')}`,
+            label: ref.toLocaleString('es-ES', { month: 'short' }).replace('.', '').toUpperCase(),
+            value: 0
+          });
+        }
+
+        events.forEach(evt => {
+          if (!evt.start) return;
+          const start = new Date(evt.start);
+          if (!(start instanceof Date) || isNaN(start)) return;
+          const key = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`;
+          const stat = months.find(m => m.key === key);
+          if (!stat) return;
+          stat.value += 1;
+        });
+
+        const labels = months.map(m => m.label);
+        const data = months.map(m => m.value);
+        const documentStyles = getComputedStyle(document.documentElement);
+        const primary = documentStyles.getPropertyValue('--color-primary').trim() || '#ff4d9d';
+        const primaryLight = documentStyles.getPropertyValue('--color-primary-light').trim() || '#ff9fd1';
+        const textMuted = documentStyles.getPropertyValue('--color-muted').trim() || '#7b7d9c';
+        const borderColor = documentStyles.getPropertyValue('--color-border').trim() || '#e4e6f5';
+
+        const gradientHeight = canvas.clientHeight || canvas.parentElement?.clientHeight || 240;
+        const gradient = context.createLinearGradient(0, 0, 0, gradientHeight);
+        gradient.addColorStop(0, primaryLight);
+        gradient.addColorStop(1, primary);
+
+        if (monthlyChartInstance){
+          monthlyChartInstance.data.labels = labels;
+          const dataset = monthlyChartInstance.data.datasets[0];
+          dataset.data = data;
+          dataset.backgroundColor = gradient;
+          dataset.hoverBackgroundColor = gradient;
+          monthlyChartInstance.update();
+          return;
+        }
+
+        monthlyChartInstance = new Chart(context, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Eventos',
+              data,
+              backgroundColor: gradient,
+              hoverBackgroundColor: gradient,
+              borderRadius: 14,
+              borderSkipped: false,
+              maxBarThickness: 48
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+              duration: 500,
+              easing: 'easeOutQuart'
+            },
+            scales: {
+              x: {
+                grid: {
+                  display: false
+                },
+                ticks: {
+                  color: textMuted,
+                  font: {
+                    family: "'Segoe UI', Arial, sans-serif",
+                    weight: '600'
+                  }
+                }
+              },
+              y: {
+                beginAtZero: true,
+                grid: {
+                  color: borderColor,
+                  drawBorder: false
+                },
+                ticks: {
+                  color: textMuted,
+                  precision: 0,
+                  font: {
+                    family: "'Segoe UI', Arial, sans-serif",
+                    weight: '600'
+                  }
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                displayColors: false,
+                backgroundColor: 'rgba(31,31,51,.92)',
+                padding: 12,
+                callbacks: {
+                  label(context){
+                    const value = context.parsed.y ?? 0;
+                    return `${value.toLocaleString('es-ES')} eventos`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function formatNumber(value){
+        return value.toLocaleString('es-ES');
+      }
+
+      function formatTime(date){
+        if (!(date instanceof Date) || isNaN(date)) return '--:--';
+        return date.toLocaleTimeString('es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      }
+
+      function setText(id, value){
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      }
+    </script>
+  </body>
+</html>
